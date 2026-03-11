@@ -1,0 +1,206 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_MULTIPLE_DATABASES: "fastapi_db,express_db,jsexpress_db,bun_db,ktor_db,spring_db,rails_db,gogin_db,axum_db,csharp_db,crow_db"
+    volumes:
+      - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  fastapi:
+    build:
+      context: ./fastapi
+    ports:
+      - "9210:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@db:5432/fastapi_db
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  ts-express:
+    build:
+      context: ./ts-express
+    ports:
+      - "9211:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/express_db
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  js-express:
+    build:
+      context: ./js-express
+    ports:
+      - "9212:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/jsexpress_db
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  bun-express:
+    build:
+      context: ./bun-express
+    ports:
+      - "9213:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/bun_db
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  kotlin-ktor:
+    build:
+      context: ./kotlin-ktor
+    ports:
+      - "9214:8080"
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/ktor_db
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: postgres
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+  java-spring:
+    build:
+      context: ./java-spring
+    ports:
+      - "9215:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/spring_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+  ruby-rails:
+    build:
+      context: ./ruby-rails
+    ports:
+      - "9216:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/rails_db
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  go-gin:
+    build:
+      context: ./go-gin
+    ports:
+      - "9217:8080"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/gogin_db
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  rust-axum:
+    build:
+      context: ./rust-axum
+    ports:
+      - "9218:8080"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/axum_db?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+  csharp-aspnet:
+    build:
+      context: ./csharp-aspnet
+    ports:
+      - "9219:8080"
+    environment:
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=csharp_db;Username=postgres;Password=postgres
+      ASPNETCORE_URLS: http://+:8080
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  cpp-crow:
+    build:
+      context: ./cpp-crow
+    ports:
+      - "9220:8080"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/crow_db
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 120s

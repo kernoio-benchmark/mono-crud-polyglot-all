@@ -1,0 +1,16 @@
+{
+  "name": "crud-bun-express",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "bun run src/index.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.31.4",
+    "express": "^4.19.0",
+    "postgres": "^3.4.4"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.0",
+    "drizzle-kit": "^0.22.8"
+  }
+}
